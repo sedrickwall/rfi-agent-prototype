@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RFI Assistant | Live Prototype</title>
+    <style>
+        /* BASIC SETUP */
+        :root {
+            --primary: #005EB8; /* Nucleus Blue */
+            --dark: #002D62;
+            --light: #e0f2fe;
+            --text: #333;
+            --bg: #f4f6f9;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* CARD CONTAINER */
+        .app-container {
+            background: white;
+            width: 100%;
+            max-width: 1000px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (min-width: 768px) {
+            .app-container {
+                flex-direction: row;
+            }
+        }
+
+        /* LEFT COLUMN (CONTEXT) */
+        .context-panel {
+            background: #fff;
+            padding: 40px;
+            flex: 1;
+            border-right: 1px solid #eee;
+        }
+
+        .context-panel h2 {
+            color: var(--dark);
+            margin-top: 0;
+        }
+
+        .highlight-box {
+            margin-top: 30px;
+            padding: 20px;
+            background: var(--light);
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+            color: var(--dark);
+        }
+
+        /* RIGHT COLUMN (THE DEMO) */
+        .demo-panel {
+            background: #fafafa;
+            padding: 40px;
+            flex: 1.5;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* INPUTS */
+        .ai-label {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 8px;
+            display: block;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .ai-textarea {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 1rem;
+            resize: vertical;
+            min-height: 100px;
+            box-sizing: border-box; /* Fixes padding issues */
+            transition: border 0.2s;
+        }
+
+        .ai-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 94, 184, 0.1);
+        }
+
+        /* BUTTON */
+        .ai-button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+            transition: background 0.2s;
+            margin-left: auto; /* Pushes button to right */
+        }
+
+        .ai-button:hover {
+            background-color: var(--dark);
+        }
+
+        .ai-button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* OUTPUT BOX */
+        .ai-output {
+            margin-top: 20px;
+            padding: 20px;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            min-height: 150px;
+            line-height: 1.6;
+            color: var(--text);
+            position: relative;
+        }
+
+        .ai-output.placeholder {
+            color: #999;
+            font-style: italic;
+        }
+
+        /* SPINNER ANIMATION */
+        .loading-spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid #ffffff;
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            display: none; /* Hidden by default */
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    
+    <div class="context-panel">
+        <h2>RFI Assistant Prototype</h2>
+        <p>This demonstrates the <strong>Product Management</strong> capability of the new role.</p>
+        <ul style="line-height: 1.6;">
+            <li><strong>Problem:</strong> Senior BDs waste 3-5 hours/week searching for "boilerplate" answers.</li>
+            <li><strong>Solution:</strong> A maintained model trained on past successful proposals.</li>
+            <li><strong>Impact:</strong> Reduces drafting time by 60%.</li>
+        </ul>
+        
+        <div class="highlight-box">
+            <p><strong>Demo Scenarios:</strong><br>
+            1. Ask about "Oncology" experience.<br>
+            2. Ask about "Phase I" capabilities.<br>
+            3. Ask about "Australia" locations.</p>
+        </div>
+    </div>
+
+    <div class="demo-panel">
+        <div>
+            <label class="ai-label">Incoming Client RFP Question</label>
+            <textarea id="rfpInput" class="ai-textarea" placeholder="e.g., Do you have experience with Phase I Oncology trials in Australia?"></textarea>
+            
+            <div style="display: flex; justify-content: flex-end;">
+                <button id="generateBtn" class="ai-button">
+                    <span class="loading-spinner" id="spinner"></span>
+                    <span id="btnText">Generate Response ✨</span>
+                </button>
+            </div>
+        </div>
+
+        <div style="margin-top: 20px; flex-grow: 1;">
+            <label class="ai-label">Drafted Response (Nucleus Voice)</label>
+            <div id="aiOutput" class="ai-output placeholder">
+                AI generated response will appear here...
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+  /********************************************************
+   * CONFIG
+   ********************************************************/
+  const MODE = "demo"; // "demo" | "production"
+
+  /********************************************************
+   * KNOWLEDGE BASE (Demo Mode)
+   ********************************************************/
+  const knowledgeBase = [
+    {
+      tags: ["oncology", "cancer", "tumor"],
+      response:
+        "Yes. In the past five years, Nucleus Network has successfully managed over 45 oncology trials across solid tumors and hematologic malignancies. Our global site network includes dedicated oncology centers with rapid startup and proven enrollment performance."
+    },
+    {
+      tags: ["phase i", "phase 1", "first-in-human"],
+      response:
+        "Nucleus operates dedicated Phase I units, including a 50-bed facility with telemetry monitoring and 24/7 ACLS-certified staffing. We maintain a 98% retention rate for healthy volunteer cohorts and have extensive first-in-human experience."
+    },
+    {
+      tags: ["australia", "anz", "sydney", "melbourne", "brisbane"],
+      response:
+        "Nucleus operates across Australia with flagship sites in Sydney, Melbourne, and Brisbane. Sponsors benefit from rapid startup timelines and access to the Australian R&D tax incentive, which can provide up to 43.5% cash reimbursement."
+    }
+  ];
+
+  const DEFAULT_RESPONSE =
+    "Thank you for your inquiry. Nucleus Network has extensive experience across therapeutic areas and study designs, with over 200 global studies conducted. Our team can deliver a tailored feasibility assessment within 48 hours.";
+
+  /********************************************************
+   * DOM ELEMENTS
+   ********************************************************/
+  const btn = document.getElementById("generateBtn");
+  const input = document.getElementById("rfpInput");
+  const output = document.getElementById("aiOutput");
+  const spinner = document.getElementById("spinner");
+  const btnText = document.getElementById("btnText");
+
+  /********************************************************
+   * MAIN HANDLER
+   ********************************************************/
+  btn.addEventListener("click", async () => {
+    const query = input.value.trim().toLowerCase();
+    if (!query) return;
+
+    setLoadingState(true);
+
+    let responseText;
+    if (MODE === "demo") {
+      responseText = demoResponse(query);
+    } else {
+      responseText = await productionResponse(query);
+    }
+
+    setTimeout(() => {
+      setLoadingState(false);
+      typeWriter(responseText, output);
+    }, 1200);
+  });
+
+  /********************************************************
+   * DEMO MODE RESPONSE (Scored Matching)
+   ********************************************************/
+  function demoResponse(query) {
+    let bestScore = 0;
+    let bestResponse = DEFAULT_RESPONSE;
+
+    knowledgeBase.forEach(entry => {
+      const score = entry.tags.filter(tag => query.includes(tag)).length;
+      if (score > bestScore) {
+        bestScore = score;
+        bestResponse = entry.response;
+      }
+    });
+
+    return bestResponse;
+  }
+
+  /********************************************************
+   * PRODUCTION MODE RESPONSE (API)
+   ********************************************************/
+  async function productionResponse(query) {
+    try {
+      const res = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query })
+      });
+      const data = await res.json();
+      return data.response || DEFAULT_RESPONSE;
+    } catch (err) {
+      return DEFAULT_RESPONSE;
+    }
+  }
+
+  /********************************************************
+   * UI HELPERS
+   ********************************************************/
+  function setLoadingState(isLoading) {
+    btn.disabled = isLoading;
+    spinner.style.display = isLoading ? "inline-block" : "none";
+    btnText.innerText = isLoading ? "Processing..." : "Generate Response ✨";
+    output.innerHTML = "";
+    output.classList.remove("placeholder");
+  }
+
+  function typeWriter(text, element) {
+    let i = 0;
+    element.innerHTML = "";
+
+    function type() {
+      if (i < text.length) {
+        element.innerHTML += text.charAt(i);
+        i++;
+        setTimeout(type, 14);
+      } else {
+        element.innerHTML += `
+          <div style="margin-top:12px;font-size:0.75rem;color:#666;">
+            ⚠️ Draft response for internal use. Final content reviewed by BD prior to submission.
+          </div>`;
+      }
+    }
+    type();
+  }
+</script>
